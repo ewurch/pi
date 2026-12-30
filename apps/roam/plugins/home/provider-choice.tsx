@@ -21,6 +21,7 @@ import {
 	CheckIcon,
 	ChevronRightIcon,
 	CloudIcon,
+	ErrorLine,
 	KeyIcon,
 	MemoryIcon,
 	PublicIcon,
@@ -259,28 +260,31 @@ function BuiltInCard({
 	const mark = useRef<HTMLSpanElement>(null);
 	if (make === undefined) return null;
 	return (
-		<Press flow={make.flow} name={make.name} onDone={(attempt) => make.run(attempt, mark.current)}>
-			{(press) => (
-				<FeaturedCard
-					action={t("signInOpenRouter")}
-					description={undefined}
-					line={undefined}
-					mark={<Mark kind={make.kind} name={make.name} />}
-					markOf={make.kind}
-					markRef={mark}
-					models={models}
-					name={make.name}
-					press={press}
-					provider="openrouter"
-				/>
-			)}
-		</Press>
+		<>
+			<Press flow={make.flow} name={make.name} onDone={(attempt) => make.run(attempt, mark.current)}>
+				{(press) => (
+					<FeaturedCard
+						action={t("signInOpenRouter")}
+						description={undefined}
+						line={undefined}
+						mark={<Mark kind={make.kind} name={make.name} />}
+						markOf={make.kind}
+						markRef={mark}
+						models={models}
+						name={make.name}
+						press={press}
+						provider="openrouter"
+					/>
+				)}
+			</Press>
+			<ErrorLine text={make.error} />
+		</>
 	);
 }
 
 /**
  * Making built-in provider `providerType` in Pi from a finished sign-in, then handing on (`run`, with the mark the
- * flight starts from); its flow and name. None for a type pi-ai doesn't list.
+ * flight starts from); its flow, name and last refusal (`error`). None for a type pi-ai doesn't list.
  */
 function useMade(pi: WorkspaceId, providerType: string, onSignedIn: (signedIn: SignedIn) => void) {
 	const makeIn = useMakeIn();
@@ -292,6 +296,7 @@ function useMade(pi: WorkspaceId, providerType: string, onSignedIn: (signedIn: S
 		kind: Kind.name,
 		flow: flowOf(Kind),
 		name,
+		error: action.error,
 		run: (attempt: AttemptId, source: HTMLElement | null) =>
 			void action
 				.run((ctx) => makeIn(pi, Kind, { name, input: { attempt } }, ctx))
@@ -540,9 +545,12 @@ function CommonRow({
 	const mark = useRef<HTMLSpanElement>(null);
 	if (make === undefined) return null;
 	return (
-		<Press flow={make.flow} name={make.name} onDone={(attempt) => make.run(attempt, mark.current)}>
-			{(press) => <CommonRowFace kind={make.kind} markRef={mark} name={make.name} press={press} />}
-		</Press>
+		<>
+			<Press flow={make.flow} name={make.name} onDone={(attempt) => make.run(attempt, mark.current)}>
+				{(press) => <CommonRowFace kind={make.kind} markRef={mark} name={make.name} press={press} />}
+			</Press>
+			<ErrorLine text={make.error} />
+		</>
 	);
 }
 
